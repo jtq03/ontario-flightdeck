@@ -7,8 +7,10 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
   const key = new Request(url);
   try {
     if (cache) {
-      const cached = await cache.match(key);
-      if (cached) return { ...await cached.json(), cached: true };
+      try {
+        const cached = await cache.match(key);
+        if (cached) return { ...await cached.json(), cached: true };
+      } catch { /* Cache storage failure must not hide a live report. */ }
     }
     const response = await fetcher(url, {
       headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.1 (personal aviation weather dashboard)' },
@@ -24,9 +26,9 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
     const data = { status: 'ok', fetchedAt: new Date(now()).toISOString(), records, cached: false };
     if (cache) {
       // The cached envelope retains the original fetch time. Never refresh timestamps on a cache hit.
-      await cache.put(key, new Response(JSON.stringify(data), {
+      try { await cache.put(key, new Response(JSON.stringify(data), {
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' },
-      }));
+      })); } catch { /* Serve the retrieved report even if cache storage fails. */ }
     }
     return data;
   } catch {

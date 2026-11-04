@@ -57,3 +57,10 @@ test('proxy rejects arbitrary queries, paths and write methods',async()=>{
 test('untrusted report values are escaped before HTML insertion',()=>{
  assert.equal(escapeHTML('<img onerror="x">'), '&lt;img onerror=&quot;x&quot;&gt;');
 });
+
+
+test('cache storage failure never suppresses a successful source response',async()=>{
+ const cache={async match(){throw new Error('Storage unavailable');},async put(){throw new Error('Storage full');}};
+ const result=await getProduct('metar',{cache,fetcher:async()=>Response.json([{icaoId:'CYKF',rawOb:'METAR CYKF sample'}])});
+ assert.equal(result.status,'ok');assert.equal(result.records.length,1);
+});

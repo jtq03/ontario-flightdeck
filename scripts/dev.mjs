@@ -11,6 +11,7 @@ const cache={async match(key){const item=cacheEntries.get(key.url);return item&&
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,`http://localhost:${port}`);
+  if(url.pathname==='/config.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end("window.FLIGHTDECK_CONFIG = { apiBase: '' };");return;}
   if(url.pathname.startsWith('/api/')){
    const response=await handleRequest(new Request(url,{method:req.method}),{}, {cache});
    res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;

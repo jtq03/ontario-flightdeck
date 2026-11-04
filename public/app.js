@@ -65,7 +65,7 @@ function render(){
   $('#taf-raw').textContent=taf?.rawTAF?.replace(/\s+(?=FM\d{6}|TEMPO\b|BECMG\b|PROB\d{2}\b|RMK\b)/g,'\n') || (products.taf?.status==='ok'?'No TAF returned for this airport. Not every airport always has an available forecast.':'TAF feed unavailable. Open CFPS for current forecasts.');
   const warnings=[];
   if(offline && attempted) warnings.push('Connection failed. Any reports shown are saved copies, not newly retrieved weather.');
-  else if(staleProducts.size) warnings.push(`${[...staleProducts].map(p=>p.toUpperCase()).join(' / ')}: showing saved reports. A current source check is unavailable.`);
+  else if(staleProducts.size) warnings.push([...staleProducts].map(p=>`${p.toUpperCase()}: ${products[p]?.records?.length?'showing saved reports':'feed unavailable'}. A current source check is unavailable.`).join(' '));
   if(metar && minutesOld(metar.obsTime)>90) warnings.push('This observation is over 90 minutes old. Check the official source for a newer report.');
   if(metar && typeof metar.obsTime==='number' && metar.obsTime*1000>Date.now()+300000) warnings.push('Observation time is in the future. Check your device clock and the source report.');
   if(taf && state.warning) warnings.push(`TAF: ${state.label.toLowerCase()}. Check issue and validity times.`);
