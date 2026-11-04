@@ -1,0 +1,13 @@
+{
+  "name": "southern-ontario-flightdeck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test",
+    "deploy": "wrangler deploy",
+    "check": "node --check public/app.js && node --check public/weather.js && node --check worker/index.js && node --check public/sw.js"
+  },
+  "devDependencies": {"wrangler": "^4.0.0"}
+}
