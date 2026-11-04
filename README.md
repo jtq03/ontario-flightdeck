@@ -2,6 +2,14 @@
 
 A personal, installable iPhone weather dashboard for **CYKF (Waterloo), CYXU (London), and CYYZ (Toronto Pearson)**.
 
+## Published app
+
+- App: https://jtq03.github.io/ontario-flightdeck/
+- Cloudflare app and API: https://ontario-flightdeck.jtquerin.workers.dev
+- API health: https://ontario-flightdeck.jtquerin.workers.dev/api/health
+
+GitHub Pages and Cloudflare Workers Builds are both connected to `main`. Each runs the app checks before deployment. Cloudflare uses `npm run check && npm test` followed by `npx wrangler deploy`; preview builds are disabled. No local Cloudflare credentials are needed to publish a source update.
+
 ## What works
 
 - Live METAR / SPECI and TAF reports via the documented NOAA Aviation Weather Center API.
