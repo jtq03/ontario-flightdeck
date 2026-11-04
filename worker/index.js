@@ -13,7 +13,7 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
       } catch { /* Cache storage failure must not hide a live report. */ }
     }
     const response = await fetcher(url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.1 (personal aviation weather dashboard)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.2 (personal aviation weather dashboard)' },
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
@@ -37,6 +37,32 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
   }
 }
 
+const OUTLOOK_URL = 'https://api.open-meteo.com/v1/forecast?latitude=43.462,43.039,43.679&longitude=-80.386,-81.162,-79.629&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&forecast_days=2&timeformat=unixtime&timezone=GMT';
+export async function getOutlook({fetcher=fetch,cache,now=()=>Date.now()}={}) {
+ const key=new Request(OUTLOOK_URL);
+ try {
+  if(cache){try{const hit=await cache.match(key);if(hit)return {...await hit.json(),cached:true};}catch{}}
+  const response=await fetcher(OUTLOOK_URL,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error('Model unavailable');
+  const locations=await response.json();
+  if(!Array.isArray(locations)||locations.length!==3)throw new Error('Unexpected locations');
+  const fields=['temperature_2m','precipitation_probability','precipitation','weather_code','is_day'];
+  const coords=[[43.462,-80.386],[43.039,-81.162],[43.679,-79.629]];
+  const finite=v=>typeof v==='number'&&Number.isFinite(v);
+  const records=locations.map((location,index)=>{
+   const h=location.hourly;
+   if(!finite(location.latitude)||!finite(location.longitude)||Math.abs(location.latitude-coords[index][0])>.15||Math.abs(location.longitude-coords[index][1])>.15)throw new Error('Unexpected forecast location');
+   if(!Array.isArray(h?.time)||!h.time.length||fields.some(f=>!Array.isArray(h[f])||h[f].length!==h.time.length)||h.time.some(t=>!finite(t)))throw new Error('Unexpected forecast format');
+   const units=location.hourly_units;
+   if(units?.time!=='unixtime'||units.temperature_2m!=='°C'||units.precipitation_probability!=='%'||units.precipitation!=='mm')throw new Error('Unexpected units');
+   return {icaoId:IDS[index],hours:h.time.map((time,i)=>({time,temp:finite(h.temperature_2m[i])?h.temperature_2m[i]:null,rainProbability:finite(h.precipitation_probability[i])&&h.precipitation_probability[i]>=0&&h.precipitation_probability[i]<=100?h.precipitation_probability[i]:null,precipitation:finite(h.precipitation[i])&&h.precipitation[i]>=0?h.precipitation[i]:null,code:finite(h.weather_code[i])?h.weather_code[i]:null,isDay:h.is_day[i]===1?true:h.is_day[i]===0?false:null}))};
+  });
+  const data={status:'ok',source:'Open-Meteo',fetchedAt:new Date(now()).toISOString(),records,cached:false};
+  if(cache){try{await cache.put(key,Response.json(data,{headers:{'Cache-Control':'public, max-age=600'}}));}catch{}}
+  return data;
+ }catch{return {status:'unavailable',source:'Open-Meteo',fetchedAt:null,records:[],message:'Hourly model forecast unavailable'};}
+}
+
 export async function handleRequest(request, env = {}, dependencies = {}) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/')) {
@@ -53,7 +79,12 @@ export async function handleRequest(request, env = {}, dependencies = {}) {
   const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers});
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
   if (request.method !== 'GET') return json({error: 'Method not allowed'}, 405);
-  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.1.0'});
+  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.2.0'});
+  if (url.pathname === '/api/outlook') {
+    if(url.search)return json({error:'This endpoint takes no parameters'},400);
+    const outlook=await getOutlook(dependencies);
+    return json(outlook,outlook.status==='ok'?200:503);
+  }
   if (url.pathname !== '/api/weather') return json({error: 'Not found'}, 404);
   // Fixed stations and products: this cannot be used as an arbitrary URL proxy.
   if (url.search) return json({error: 'This endpoint takes no parameters'}, 400);

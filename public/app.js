@@ -1,4 +1,6 @@
-import {AIRPORTS, number, minutesOld, ageText, wind, ceiling, latest, tafState, escapeHTML as e} from './weather.js';
+import {AIRPORTS, number, minutesOld, ageText, wind, ceiling, latest, tafState, escapeHTML as e, cardinal} from './weather.js';
+import {weatherKind,glyph,skyScene} from './visuals.js';
+import {hourlyView,aviationView} from './forecast.js';
 const $ = selector=>document.querySelector(selector);
 const storage = { get(key,fallback) {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch{return fallback;}}, set(key,value) {try{localStorage.setItem(key,JSON.stringify(value));}catch{}} };
 let selected = storage.get('fd-default','CYKF');
@@ -7,6 +9,10 @@ let auto = storage.get('fd-auto',true);
 let products = storage.get('fd-weather',{});
 let lastAttempt = 0, loading = false, attempted = false, offline = true;
 let toastTimer;
+let outlook=storage.get('fd-outlook',null),outlookSaved=true,modelLoading=false;
+let forecastMode='hourly',hourIndex=0,periodIndex=0,forecastKey='';
+let motion=storage.get('fd-motion',true);
+document.documentElement.classList.toggle('still',!motion);
 const staleProducts = new Set(Object.keys(products));
 const icons = {
 wind:'<path d="M3 8h12a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h5"/>',
@@ -25,7 +31,37 @@ function clock(){
   $('#local-clock').textContent=new Intl.DateTimeFormat('en-CA',{hour:'numeric',minute:'2-digit',timeZone:'America/Toronto',timeZoneName:'short'}).format(new Date());
 }
 function metric(label, icon, value, unit, detail) {
-  return `<div class="metric"><div class="metric-label"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg>${label}</div><div class="metric-value">${e(value)}${unit?`<small>${e(unit)}</small>`:''}</div><div class="metric-detail">${e(detail)}</div></div>`;
+  const pressureHpa=parseFloat(value)*33.8638866667;
+  const pressureRotation=Number.isFinite(pressureHpa)?Math.max(-90,Math.min(90,(pressureHpa-950)/100*180-90)):0;
+  const mini={
+    wind:'<svg class="wind-mini" viewBox="0 0 120 46" aria-hidden="true"><path d="M-15 12h60q22 0 22-7t-15-3M0 25h91q22 0 22 9t-17 5M-10 38h54"/></svg>',
+    eye:'<svg class="visibility-mini" viewBox="0 0 120 46" aria-hidden="true"><path d="M0 38q25-14 55-3t65-7v18H0Z"/><path d="M0 25q45-9 67 0t53-8"/><path d="M10 10h100"/><circle cx="98" cy="10" r="3"/></svg>',
+    cloud:'<svg class="ceiling-mini" viewBox="0 0 120 46" aria-hidden="true"><path d="M7 37h106M18 23h85M32 9h57"/><path d="m59 12-4 5h8l-4-5Zm0 21-4-5h8l-4 5Z" fill="currentColor"/><path d="M59 17v12"/></svg>',
+    pressure:`<svg class="pressure-mini" viewBox="0 0 120 46" aria-hidden="true"><path d="M25 40a35 35 0 0 1 70 0"/><path d="M60 9v5M34 22l4 4m48-4-4 4"/><path d="M60 40V14" transform="rotate(${pressureRotation},60,40)" class="pressure-needle"/><circle cx="60" cy="40" r="3" fill="currentColor"/><text x="17" y="44" fill="currentColor" stroke="none" font-size="5">950</text><text x="94" y="44" fill="currentColor" stroke="none" font-size="5">1050</text></svg>`
+  }[icon];
+  return `<div class="metric metric-${icon}"><div class="metric-label"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg>${label}<span>OBS</span></div><div class="metric-value">${e(value)}${unit?`<small>${e(unit)}</small>`:''}</div><div class="metric-detail">${e(detail)}</div><div class="metric-art">${mini}</div></div>`;
+}
+function renderForecast(taf){
+ const key=[selected,forecastMode,hourIndex,periodIndex,products.taf?.fetchedAt,outlook?.fetchedAt,outlookSaved,modelLoading,staleProducts.has('taf'),Math.floor(Date.now()/300000)].join('|');
+ if(key===forecastKey)return;forecastKey=key;
+ const scroll=$('.hour-scroll')?.scrollLeft||0,tafScroll=$('.taf-periods')?.scrollLeft||0;
+ $('#hourly-tab').setAttribute('aria-pressed',String(forecastMode==='hourly'));
+ $('#aviation-tab').setAttribute('aria-pressed',String(forecastMode==='aviation'));
+ const saved=outlookSaved||minutesOld(outlook?.fetchedAt)>60;
+ $('#forecast-view').innerHTML=forecastMode==='hourly'?hourlyView(outlook?.records?.find(r=>r.icaoId===selected),{index:hourIndex,fetchedAt:outlook?.fetchedAt,saved,loading:modelLoading}):aviationView(taf,{index:periodIndex,saved:staleProducts.has('taf')});
+ if($('.hour-scroll'))$('.hour-scroll').scrollLeft=scroll;
+ if($('.taf-periods'))$('.taf-periods').scrollLeft=tafScroll;
+}
+async function refreshOutlook(){
+ if(modelLoading)return;modelLoading=true;render();
+ try{
+  const base=(window.FLIGHTDECK_CONFIG?.apiBase||'').replace(/\/$/,'');
+  const response=await fetch(`${base}/api/outlook`,{cache:'no-store',signal:AbortSignal.timeout(18000)});
+  if(!response.ok)throw new Error('Model unavailable');
+  const data=await response.json();
+  if(data.status!=='ok'||!Array.isArray(data.records)||!Number.isFinite(Date.parse(data.fetchedAt)))throw new Error('Invalid forecast');
+  outlook=data;outlookSaved=false;storage.set('fd-outlook',outlook);
+ }catch{outlookSaved=true;}finally{modelLoading=false;render();}
 }
 function sourceLine(product) {
   const p=products[product];
@@ -36,6 +72,16 @@ function render(){
   const airport=AIRPORTS.find(a=>a.id===selected);
   const metar=latest(products.metar?.records,selected,'metar');
   const taf=latest(products.taf?.records,selected,'taf');
+  const kind=weatherKind(metar);
+  const localHour=Number(new Intl.DateTimeFormat('en-CA',{hour:'numeric',hour12:false,timeZone:'America/Toronto'}).format(new Date()));
+  const night=localHour>=19||localHour<7;
+  $('#conditions').className=`conditions card ${night?'night':'day'} kind-${kind}`;
+  $('#conditions').style.setProperty('--wind-duration',`${Math.max(18,75-(metar?.wspd||0)*2)}s`);
+  $('#hero-weather-icon').innerHTML=glyph(kind,night);
+  $('#observation-badge').innerHTML=`<i></i> ${!metar?'UNAVAILABLE':staleProducts.has('metar')?'SAVED OBSERVATION':'OBSERVED · METAR'}`;
+  $('#hero-wind').textContent=number(metar?.wspd)?metar.wspd===0?'Calm':`${cardinal(metar.wdir)} · ${metar.wspd} kt`:'—';
+  $('#hero-wind-detail').textContent=wind(metar).detail;
+  renderForecast(taf);
   $('#airports').innerHTML=AIRPORTS.map(a=>{
     const m=latest(products.metar?.records,a.id,'metar');
     return `<button class="airport-tab" data-airport="${a.id}" aria-pressed="${selected===a.id}" aria-label="${a.city}, ${a.id}"><strong>${a.city}</strong>${a.home?'<span class="home-tag">HOME BASE</span>':''}<span class="airport-id">${a.id} / ${a.iata}</span><span class="airport-mini">${number(m?.temp)?e(m.temp)+'°':'—'}</span></button>`;
@@ -81,7 +127,7 @@ function render(){
 }
 async function refresh(){
   if(loading)return;
-  loading=true;lastAttempt=Date.now();render();
+  loading=true;lastAttempt=Date.now();refreshOutlook();render();
   try {
     const base=(window.FLIGHTDECK_CONFIG?.apiBase || '').replace(/\/$/,'');
     const res=await fetch(`${base}/api/weather`,{cache:'no-store',signal:AbortSignal.timeout(18000)});
@@ -98,11 +144,21 @@ async function refresh(){
 }
 function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3500);}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied to clipboard');}catch{toast('Copy unavailable. Select and copy the original report.');}}
-$('#airports').addEventListener('click',event=>{const button=event.target.closest('[data-airport]');if(button){selected=button.dataset.airport;render();}});
+$('#airports').addEventListener('click',event=>{const button=event.target.closest('[data-airport]');if(button){selected=button.dataset.airport;hourIndex=0;periodIndex=0;render();}});
 $('#refresh').addEventListener('click',refresh);
 $('#copy-metar').addEventListener('click',()=>copy(latest(products.metar?.records,selected,'metar')?.rawOb || ''));
 $('#copy-airports').addEventListener('click',()=>copy(AIRPORTS.map(a=>a.id).join(' ')));
 for(const [button,dialog] of [['settings-open','settings'],['about-open','about'],['install-help','install']]) $(`#${button}`).addEventListener('click',()=>$(`#${dialog}`).showModal());
+$('#sky-art').innerHTML=skyScene();
+$('#hourly-tab').addEventListener('click',()=>{forecastMode='hourly';render();});
+$('#aviation-tab').addEventListener('click',()=>{forecastMode='aviation';render();});
+$('#forecast-view').addEventListener('click',event=>{
+ const hour=event.target.closest('[data-hour]'),period=event.target.closest('[data-period]');
+ if(hour){hourIndex=Number(hour.dataset.hour);render();$(`[data-hour="${hourIndex}"]`)?.focus({preventScroll:true});}
+ if(period){periodIndex=Number(period.dataset.period);render();$(`[data-period="${periodIndex}"]`)?.focus({preventScroll:true});}
+});
+$('#motion-enabled').checked=motion;
+$('#motion-enabled').addEventListener('change',event=>{motion=event.target.checked;storage.set('fd-motion',motion);document.documentElement.classList.toggle('still',!motion);});
 $('#default-airport').value=selected;$('#auto-refresh').checked=auto;
 $('#default-airport').addEventListener('change',event=>{storage.set('fd-default',event.target.value);selected=event.target.value;render();});
 $('#auto-refresh').addEventListener('change',event=>{auto=event.target.checked;storage.set('fd-auto',auto);});

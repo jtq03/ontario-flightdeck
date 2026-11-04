@@ -1,13 +1,17 @@
 {
   "name": "southern-ontario-flightdeck",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "test": "node --test",
     "deploy": "wrangler deploy",
-    "check": "node --check public/app.js && node --check public/weather.js && node --check worker/index.js && node --check public/sw.js"
+    "check": "node --check public/app.js && node --check public/weather.js && node --check worker/index.js && node --check public/sw.js && node --check public/forecast.js && node --check public/visuals.js",
+    "icons": "node scripts/generate-icons.mjs"
   },
-  "devDependencies": {"wrangler": "^4.0.0"}
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "wrangler": "^4.0.0"
+  }
 }

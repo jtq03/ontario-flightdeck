@@ -80,4 +80,16 @@ Ask her to compare each airport's original report against CFPS, check the format
 - [NAV CANADA weather and NOTAM](https://plan.navcanada.ca/wxrecall/)
 - [NAV CANADA flight planning guidance](https://www.navcanada.ca/en/flight-planning/flight-planning-and-reporting.aspx)
 
-Preview release 0.1.0.
+Preview release 0.2.0.
+
+## Visual forecast update
+
+The sky card remains a METAR observation, clearly labelled observed or saved. Its clouds and weather glyph reflect reported sky/weather conditions; the landscape and celestial positions are atmospheric artwork, not geographic or astronomical measurements. Motion follows a local setting and the device reduced-motion preference.
+
+**Hourly weather** is a separate Open-Meteo model outlook, with a selectable 24-hour temperature curve, precipitation probability and precipitation amount. It is not used as an airport observation or aviation forecast. Each location uses a fixed airport coordinate, metric units and UTC timestamps. The Worker batches three locations and caches the normalized response for ten minutes at `/api/outlook`. Missing fields remain unavailable; a failed model feed does not suppress METAR or TAF data. Forecast retrieval time is not claimed to be model issuance time.
+
+**Aviation · TAF** displays forecast periods and keeps BECMG transition windows and TEMPO / PROB conditions separate. It does not interpolate precise hourly conditions, invent temperatures or silently fill absent group fields. The complete original report remains available.
+
+The new vector icon is in `public/icon.svg`; regenerate its PNG exports with `npm run icons`. On iPhones that retain the previous Home Screen icon, remove and re-add the Home Screen shortcut to pick up the new artwork.
+
+Hourly forecast attribution: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This personal app uses the non-commercial service.

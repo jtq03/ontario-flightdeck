@@ -50,3 +50,8 @@ export function tafState(report, now=Date.now()) {
   return {label:'Within validity',warning:false};
 }
 export function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+export function cardinal(degrees){
+ if(!number(degrees))return 'Variable';
+ return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(degrees/22.5)%16];
+}
