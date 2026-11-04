@@ -4,7 +4,7 @@ import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {handleRequest} from '../worker/index.js';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 const port=Number(process.env.PORT||4173);
 const cacheEntries=new Map();
 const cache={async match(key){const item=cacheEntries.get(key.url);return item&&item.expiry>Date.now()?item.response.clone():undefined;},async put(key,response){cacheEntries.set(key.url,{response:response.clone(),expiry:Date.now()+120000});}};

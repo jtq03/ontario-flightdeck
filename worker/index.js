@@ -13,7 +13,7 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
       } catch { /* Cache storage failure must not hide a live report. */ }
     }
     const response = await fetcher(url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.2 (personal aviation weather dashboard)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.3 (personal aviation weather dashboard)' },
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
@@ -79,7 +79,7 @@ export async function handleRequest(request, env = {}, dependencies = {}) {
   const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers});
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
   if (request.method !== 'GET') return json({error: 'Method not allowed'}, 405);
-  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.2.0'});
+  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.3.0'});
   if (url.pathname === '/api/outlook') {
     if(url.search)return json({error:'This endpoint takes no parameters'},400);
     const outlook=await getOutlook(dependencies);

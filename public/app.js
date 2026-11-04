@@ -1,5 +1,6 @@
 import {AIRPORTS, number, minutesOld, ageText, wind, ceiling, latest, tafState, escapeHTML as e, cardinal} from './weather.js';
 import {weatherKind,glyph,skyScene} from './visuals.js';
+import {getAtmosphere,applyAtmosphere} from './atmosphere.js';
 import {hourlyView,aviationView} from './forecast.js';
 const $ = selector=>document.querySelector(selector);
 const storage = { get(key,fallback) {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch{return fallback;}}, set(key,value) {try{localStorage.setItem(key,JSON.stringify(value));}catch{}} };
@@ -72,10 +73,11 @@ function render(){
   const airport=AIRPORTS.find(a=>a.id===selected);
   const metar=latest(products.metar?.records,selected,'metar');
   const taf=latest(products.taf?.records,selected,'taf');
-  const kind=weatherKind(metar);
-  const localHour=Number(new Intl.DateTimeFormat('en-CA',{hour:'numeric',hour12:false,timeZone:'America/Toronto'}).format(new Date()));
-  const night=localHour>=19||localHour<7;
+  const atmosphere=getAtmosphere(metar,airport);
+  const {kind}=atmosphere,night=atmosphere.phase==='night';
   $('#conditions').className=`conditions card ${night?'night':'day'} kind-${kind}`;
+  applyAtmosphere(document.documentElement,$('#conditions'),atmosphere);
+  $('#scene-context').textContent=atmosphere.phaseLabel+' · '+(atmosphere.kind==='unknown'?'weather unavailable':atmosphere.kind==='snow'?'snow / ice':atmosphere.kind==='mist'?'mist / fog':atmosphere.kind==='storm'?'stormy':atmosphere.kind==='rain'?'rain':atmosphere.overcast?'cloud-covered':atmosphere.kind==='clear'?'clear sky':atmosphere.kind==='partly'?'partly cloudy':'cloudy');
   $('#conditions').style.setProperty('--wind-duration',`${Math.max(18,75-(metar?.wspd||0)*2)}s`);
   $('#hero-weather-icon').innerHTML=glyph(kind,night);
   $('#observation-badge').innerHTML=`<i></i> ${!metar?'UNAVAILABLE':staleProducts.has('metar')?'SAVED OBSERVATION':'OBSERVED · METAR'}`;

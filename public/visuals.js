@@ -2,13 +2,14 @@ import {number,ceiling} from './weather.js';
 export function weatherKind(report) {
  if (!report) return 'unknown';
  const wx=report.wxString||'';
+ const covers=[report.cover,...(report.clouds||[]).map(c=>c.cover)];
  if(/TS/.test(wx))return 'storm';
  if(/SN|SG|PL|IC/.test(wx))return 'snow';
  if(/RA|DZ/.test(wx))return 'rain';
  if(/FG|BR|HZ|FU/.test(wx))return 'mist';
- if(['OVC','BKN','VV'].includes(report.cover))return 'cloud';
- if(['SCT','FEW'].includes(report.cover))return 'partly';
- if(['CLR','SKC','NSC','NCD','CAVOK'].includes(report.cover))return 'clear';
+ if(covers.some(c=>['OVC','BKN','VV'].includes(c)))return 'cloud';
+ if(covers.some(c=>['SCT','FEW'].includes(c)))return 'partly';
+ if(covers.some(c=>['CLR','SKC','NSC','NCD','CAVOK'].includes(c)))return 'clear';
  return 'unknown';
 }
 export function modelKind(code) {
@@ -30,7 +31,7 @@ export function glyph(kind='unknown',night=false){
  if(kind==='unknown')content='<circle cx="30" cy="30" r="19" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 5"/><path d="M24 25a6 6 0 1 1 8 6l-2 3m0 6v1" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>';
  return `<svg class="weather-glyph" viewBox="0 0 60 64" aria-hidden="true">${content}</svg>`;
 }
-export function skyScene(){return `<svg class="sky-scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky-gradient" x2="0" y2="1"><stop stop-color="var(--sky-top)"/><stop offset=".62" stop-color="var(--sky-bottom)"/><stop offset="1" stop-color="var(--sky-horizon)"/></linearGradient><radialGradient id="sun-glow"><stop stop-color="#ffcaa0" stop-opacity=".55"/><stop offset="1" stop-color="#ffcaa0" stop-opacity="0"/></radialGradient><linearGradient id="land-gradient" x2="0" y2="1"><stop stop-color="var(--hill-front)"/><stop offset="1" stop-color="var(--hill-base)"/></linearGradient></defs><path fill="url(#sky-gradient)" d="M0 0h800v500H0z"/><circle cx="520" cy="279" r="153" fill="url(#sun-glow)"/><circle class="sky-sun" cx="520" cy="279" r="43" fill="#f4bc9d"/><g class="sky-moon" transform="translate(-70 0)" fill="#f5e3c6"><path d="M618 162a34 34 0 1 1-37-45 29 29 0 0 0 37 45Z"/><g class="stars"><circle cx="418" cy="68" r="1.6"/><circle cx="480" cy="172" r="1"/><circle cx="707" cy="75" r="1.8"/><circle cx="540" cy="44" r="1"/><path d="m680 197 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><circle cx="339" cy="157" r="1"/><circle cx="746" cy="220" r="1"/></g></g><g class="clouds-far" fill="#d2d4f0"><path d="M442 216c30-14 65-5 89-17 30-15 61-11 84-2 33 12 61-5 91 7 24 10 61 9 94 16H442Z"/><path d="M79 128c43-12 56-3 84-16 21-10 39-9 55 0 21 11 59 2 87 17H79Z"/></g><g class="clouds-near" fill="#e7e1f0"><path d="M376 270c20-12 50-8 69-16 29-13 38-23 72-18 27 4 32 17 63 13 27-3 50-7 75 9 28 17 64 6 104 16H376Z"/><path d="M-35 224c38-17 64-6 85-17 32-16 54-10 72 0 27 16 61 5 89 17H-35Z"/></g><g class="rain-streaks" stroke="#b7d9ed" stroke-width="2" opacity=".4"><path d="m480 265-15 40m52-34-16 40m64-42-15 40m62-38-16 40m63-40-15 40m61-38-15 40m60-40-15 40"/></g><path d="M0 353c90-30 130-3 226-23 98-20 128 25 223 7 142-28 208-8 351-36v199H0Z" fill="var(--hill-far)"/><path d="M0 388c145-61 221-6 358-34 178-36 259 28 442-13v159H0Z" fill="var(--hill-mid)"/><path d="M0 412c113-43 230 8 371-11 162-23 245-20 429 11v88H0Z" fill="url(#land-gradient)"/><g class="field-lines" fill="none" stroke="#c5c9d2" opacity=".16"><path d="M0 430q140-43 300-6t500 18M-30 463q260-47 430-8t450-2M336 401l-69 99M532 394l119 106"/></g><path d="M498 500h85l-29-106h-13Z" fill="var(--runway)"/><path d="m548 409 2 11m2 10 3 16m3 12 6 29" fill="none" stroke="#eee5d5" stroke-width="3" opacity=".75"/><g fill="#f2d9aa"><circle cx="535" cy="431" r="1.3"/><circle cx="531" cy="449" r="1.7"/><circle cx="525" cy="471" r="2"/><circle cx="563" cy="431" r="1.3"/><circle cx="570" cy="449" r="1.7"/><circle cx="579" cy="471" r="2"/></g><g class="airplane" transform="translate(650 307) rotate(-18)" fill="#f5e5ce"><path d="m0 0 22-4 16-12 4 1-9 12 22 1 7-5 3 1-4 8-8 1-25-3-15 9-4-1 10-10-16 2Z"/></g><g fill="var(--hill-base)"><path d="m76 410 6-16 6 16h-4v9h-4v-9Zm16 5 5-13 5 13h-3v7h-4v-7Zm618 6 8-21 8 21h-5v13h-6v-13Z"/></g></svg>`;}
+export {skyScene} from './scene.js';
 export function ceilingValue(report){const c=ceiling(report);return c.unit?Number(c.value.replaceAll(',','')):null;}
 export function visualPeriods(taf, now=Date.now()){
  if(!taf || /\b(CNL|NIL)\b/.test(taf.rawTAF||'') || !number(taf.validTimeTo)||taf.validTimeTo*1000<=now)return [];
