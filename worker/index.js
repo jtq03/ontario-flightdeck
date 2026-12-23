@@ -13,10 +13,13 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
         if (cached) return { ...await cached.json(), cached: true };
       } catch { /* Cache storage failure must not hide a live report. */ }
     }
-    const response = await fetcher(url, {
+    // NOAA's gateway returns the odd 502, so try a server error once more within one overall time limit.
+    const request = {
       headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.4 (personal aviation weather dashboard)' },
-      signal: AbortSignal.timeout(12000),
-    });
+      signal: AbortSignal.timeout(14000),
+    };
+    let response = await fetcher(url, request);
+    if (response.status >= 500) response = await fetcher(url, request);
     if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
     const records = response.status === 204 ? [] : await response.json();
     if (!Array.isArray(records)) throw new Error('Unexpected source response');
@@ -49,16 +52,18 @@ export async function getOutlook({fetcher=fetch,cache,now=()=>Date.now()}={}) {
   if(!Array.isArray(locations)||locations.length!==IDS.length)throw new Error('Unexpected locations');
   const fields=['temperature_2m','precipitation_probability','precipitation','weather_code','is_day'];
   const finite=v=>typeof v==='number'&&Number.isFinite(v);
-  const records=locations.map((location,index)=>{
+  // One bad location drops only that airport, never everyone's forecast.
+  const records=locations.flatMap((location,index)=>{try{
    const h=location.hourly;
    if(!finite(location.latitude)||!finite(location.longitude)||Math.abs(location.latitude-AIRPORTS[index].lat)>.15||Math.abs(location.longitude-AIRPORTS[index].lon)>.15)throw new Error('Unexpected forecast location');
    if(!Array.isArray(h?.time)||!h.time.length||fields.some(f=>!Array.isArray(h[f])||h[f].length!==h.time.length)||h.time.some(t=>!finite(t)))throw new Error('Unexpected forecast format');
    const units=location.hourly_units;
    if(units?.time!=='unixtime'||units.temperature_2m!=='°C'||units.precipitation_probability!=='%'||units.precipitation!=='mm')throw new Error('Unexpected units');
    return {icaoId:IDS[index],hours:h.time.map((time,i)=>({time,temp:finite(h.temperature_2m[i])?h.temperature_2m[i]:null,rainProbability:finite(h.precipitation_probability[i])&&h.precipitation_probability[i]>=0&&h.precipitation_probability[i]<=100?h.precipitation_probability[i]:null,precipitation:finite(h.precipitation[i])&&h.precipitation[i]>=0?h.precipitation[i]:null,code:finite(h.weather_code[i])?h.weather_code[i]:null,isDay:h.is_day[i]===1?true:h.is_day[i]===0?false:null}))};
-  });
+  }catch{return [];}});
+  if(!records.length)throw new Error('No usable forecast');
   const data={status:'ok',source:'Open-Meteo',fetchedAt:new Date(now()).toISOString(),records,cached:false};
-  if(cache){try{await cache.put(key,Response.json(data,{headers:{'Cache-Control':'public, max-age=600'}}));}catch{}}
+  if(cache){try{await cache.put(key,Response.json(data,{headers:{'Cache-Control':'public, max-age=1800'}}));}catch{}}
   return data;
  }catch{return {status:'unavailable',source:'Open-Meteo',fetchedAt:null,records:[],message:'Hourly model forecast unavailable'};}
 }

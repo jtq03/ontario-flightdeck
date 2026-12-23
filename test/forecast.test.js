@@ -32,7 +32,9 @@ test('hourly timeline advances with time and is bounded to the next 24 model hou
 function modelFixture(){return AIRPORTS.map(({lat:latitude,lon:longitude})=>({latitude,longitude,hourly_units:{time:'unixtime',temperature_2m:'°C',precipitation_probability:'%',precipitation:'mm'},hourly:{time:[seconds],temperature_2m:[null],precipitation_probability:[25],precipitation:[.2],weather_code:[3],is_day:[1]}}));}
 test('model forecasts map only the fixed airport locations, with validated units and nulls',async()=>{
  const data=await getOutlook({fetcher:async()=>Response.json(modelFixture()),now:()=>now});assert.equal(data.status,'ok');assert.deepEqual(data.records.map(r=>r.icaoId),AIRPORTS.map(a=>a.id));assert.equal(data.records[0].hours[0].temp,null);assert.equal(data.records[0].hours[0].rainProbability,25);
- for(const change of [f=>f[0].latitude=50,f=>f[0].hourly_units.temperature_2m='°F',f=>f[0].hourly.precipitation=[]]){const f=modelFixture();change(f);assert.equal((await getOutlook({fetcher:async()=>Response.json(f)})).status,'unavailable');}
+ for(const change of [f=>f[0].latitude=50,f=>f[0].hourly_units.temperature_2m='°F',f=>f[0].hourly.precipitation=[]]){const f=modelFixture();change(f);const d=await getOutlook({fetcher:async()=>Response.json(f)});assert.equal(d.status,'ok');assert.deepEqual(d.records.map(r=>r.icaoId),AIRPORTS.slice(1).map(a=>a.id));}
+ const allBad=modelFixture().map(l=>({...l,latitude:0})),short=modelFixture().slice(1);
+ for(const f of [allBad,short])assert.equal((await getOutlook({fetcher:async()=>Response.json(f)})).status,'unavailable');
 });
 test('hourly endpoint rejects arbitrary station queries and reports source failures',async()=>{
  assert.equal((await handleRequest(new Request('https://app.test/api/outlook?latitude=0'))).status,400);

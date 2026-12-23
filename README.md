@@ -65,7 +65,7 @@ Add one entry to `public/airports.js`; the app and the Worker both read it. The 
 | --- | --- | --- |
 | `/api/weather` | Latest METAR and TAF for every airport | 2 minutes |
 | `/api/history` | About seven hours of METARs, for trends | 5 minutes |
-| `/api/outlook` | Hourly model forecast | 10 minutes |
+| `/api/outlook` | Hourly model forecast | 30 minutes |
 | `/api/health` | Service status | |
 
 There is no build step, database, account or API key. Station and product queries are fixed, so the Worker is not an open proxy. Pins, minimums and saved reports stay in the browser. The published pages are public to anyone with the address.

@@ -64,3 +64,13 @@ test('cache storage failure never suppresses a successful source response',async
  const result=await getProduct('metar',{cache,fetcher:async()=>Response.json([{icaoId:'CYKF',rawOb:'METAR CYKF sample'}])});
  assert.equal(result.status,'ok');assert.equal(result.records.length,1);
 });
+
+test('one server error is retried, a second is reported as unavailable',async()=>{
+ let calls=0;
+ const good={icaoId:'CYKF',rawOb:'METAR CYKF 231700Z 10010KT 6SM OVC015 07/05 A2980'};
+ const once=await getProduct('metar',{fetcher:async()=>++calls===1?new Response('bad gateway',{status:502}):Response.json([good])});
+ assert.equal(once.status,'ok');assert.equal(calls,2);
+ calls=0;
+ const down=await getProduct('metar',{fetcher:async()=>{calls++;return new Response('',{status:502});}});
+ assert.equal(down.status,'unavailable');assert.equal(calls,2);
+});
