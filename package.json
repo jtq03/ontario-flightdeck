@@ -1,14 +1,16 @@
 {
   "name": "southern-ontario-flightdeck",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "dev:sample": "SAMPLE=mixed node scripts/dev.mjs",
     "test": "node --test",
     "deploy": "wrangler deploy",
-    "check": "node --check public/app.js && node --check public/weather.js && node --check worker/index.js && node --check public/sw.js && node --check public/forecast.js && node --check public/visuals.js && node --check public/atmosphere.js && node --check public/scene.js && node --check public/vendor/suncalc.js",
-    "icons": "node scripts/generate-icons.mjs",
+    "check": "for f in public/*.js public/vendor/*.js worker/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
+    "icons": "node scripts/generate-icons.mjs && npm run shell",
+    "shell": "node scripts/shell-version.mjs",
     "solar": "node scripts/vendor-solar.mjs"
   },
   "devDependencies": {

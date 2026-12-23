@@ -15,15 +15,17 @@ function readable(colour,backgrounds,minimum=4.6){
  for(let i=1;i<=24;i++){const candidate=mix(colour,anchor,i/24);if(score(candidate)>=minimum)return candidate;}
  return anchor;
 }
-const DAY={bg:'#edf5fb',paper:'#fcfdff',ink:'#244357',muted:'#5a7080',line:'#d2e1eb',navy:'#245979',accent:'#2f759b',apricot:'#e4b352',mint:'#78a99c',soft:'#e2edf5',warm:'#fff3cf',cool:'#e5f1ec',lilac:'#e7edf6',skyTop:'#55a9dc',skyBottom:'#acd9f3',horizon:'#e9f0e6',cloudLight:'#ffffff',cloudDark:'#bacdda',hillFar:'#8ab0b2',hillMid:'#6a9d92',hillFront:'#4e8274',hillBase:'#345f54',runway:'#455a60',heroInk:'#163d56',heroMuted:'#305d76'};
-const DAWN={bg:'#faeee6',paper:'#fff9f4',ink:'#5e414b',muted:'#84656e',line:'#ead4cd',navy:'#84505b',accent:'#aa6963',apricot:'#eeb385',mint:'#a0b3a3',soft:'#f0ddd8',warm:'#fbe5cd',cool:'#e8e9df',lilac:'#eee0e5',skyTop:'#e0acac',skyBottom:'#e3a2a0',horizon:'#ffd398',cloudLight:'#f6d9cf',cloudDark:'#b58f9a',hillFar:'#b4a4aa',hillMid:'#9c9d9b',hillFront:'#748c84',hillBase:'#4e6d69',runway:'#54636c',heroInk:'#263d50',heroMuted:'#3b5263'};
-const DUSK={...DAWN,bg:'#f5e3e0',paper:'#fff4ee',ink:'#653e4b',muted:'#8b626c',line:'#e6c9c7',navy:'#864958',accent:'#b16468',soft:'#eddbdc',skyTop:'#cc91a1',skyBottom:'#d78c96',horizon:'#ffc687',cloudLight:'#f4c5ba',cloudDark:'#ac8297',hillFar:'#ab94a3',hillMid:'#93869c',hillFront:'#727b8c',hillBase:'#4a586f',runway:'#50546b'};
-const NIGHT={bg:'#171629',paper:'#23213b',ink:'#eeeafa',muted:'#b6b2cd',line:'#3b3754',navy:'#65558f',accent:'#bba7e0',apricot:'#dba8bc',mint:'#a0c0ba',soft:'#2d2a48',warm:'#33293f',cool:'#293b40',lilac:'#322c4b',skyTop:'#241c45',skyBottom:'#554276',horizon:'#99819d',cloudLight:'#706687',cloudDark:'#403951',hillFar:'#54566e',hillMid:'#434f65',hillFront:'#334354',hillBase:'#222e40',runway:'#2d3548',heroInk:'#f5eefc',heroMuted:'#dfd5ed'};
-const CLOUD_DAY={bg:'#edf1f3',paper:'#fafcfd',ink:'#344b58',muted:'#637b88',line:'#d3dfe5',navy:'#486b7e',accent:'#698b9c',apricot:'#c4b3a0',mint:'#94aeaa',soft:'#e0e9ee',warm:'#eee9e0',cool:'#e4eeeb',lilac:'#e4e9ef',skyTop:'#92a8b7',skyBottom:'#c3cfd7',horizon:'#d8dfde',cloudLight:'#e4eaee',cloudDark:'#a1b2c0',hillFar:'#9badb0',hillMid:'#809b96',hillFront:'#63857b',hillBase:'#46665f',runway:'#4c6065',heroInk:'#233f54',heroMuted:'#446273'};
-const CLOUD_NIGHT={...NIGHT,bg:'#1b202b',paper:'#242c38',ink:'#e7edf5',muted:'#b0bdcc',line:'#3d4959',navy:'#4b627a',accent:'#afc0d5',soft:'#2c3746',warm:'#363541',cool:'#293c43',lilac:'#303c4d',skyTop:'#2a3447',skyBottom:'#48586d',horizon:'#758396',cloudLight:'#637389',cloudDark:'#3b495c',hillFar:'#43586a',hillMid:'#394f5f',hillFront:'#2c434d',hillBase:'#20343e',runway:'#293b49'};
-const RAIN_DAY={...CLOUD_DAY,bg:'#e4eef1',paper:'#f5fafc',ink:'#2d4c59',muted:'#5d7987',navy:'#3d6b81',accent:'#688f9e',skyTop:'#6f8c9d',skyBottom:'#a2b5bf',horizon:'#c7d2d2',cloudLight:'#b9c8d1',cloudDark:'#7e96a6'};
-const SNOW_DAY={...CLOUD_DAY,bg:'#eff4f9',paper:'#fbfdff',ink:'#35516a',muted:'#667e94',line:'#d8e4ee',navy:'#4c6c8b',accent:'#7898b8',soft:'#e6eef6',warm:'#f1eef5',cool:'#e7f1f2',lilac:'#e8ecf7',skyTop:'#8fa6bd',skyBottom:'#c3cfdd',horizon:'#e3e8ec',cloudLight:'#e4ebf3',cloudDark:'#acbdcf',hillFar:'#bacbda',hillMid:'#a9bdc9',hillFront:'#96b0b9',hillBase:'#6e919e',runway:'#526c7b'};
-const ROLES={bg:'--bg',paper:'--paper',ink:'--ink',muted:'--muted',line:'--line',navy:'--navy',accent:'--accent',apricot:'--apricot',mint:'--mint',soft:'--surface-soft',warm:'--surface-warm',cool:'--surface-cool',lilac:'--surface-lilac',skyTop:'--scene-top',skyBottom:'--scene-bottom',horizon:'--scene-horizon',cloudLight:'--scene-cloud-light',cloudDark:'--scene-cloud-dark',hillFar:'--scene-hill-far',hillMid:'--scene-hill-mid',hillFront:'--scene-hill-front',hillBase:'--scene-hill-base',runway:'--scene-runway',heroInk:'--hero-ink',heroMuted:'--hero-muted'};
+// Ink sets. Sky, land and interface share one limited palette per time of day, like a poster print run.
+const DAY={bg:'#e4efec',paper:'#fbfdf8',ink:'#14343d',muted:'#4a646b',line:'#cfdfdb',navy:'#11566b',accent:'#b13f26',apricot:'#eca72c',mint:'#5fa08a',soft:'#dbe9e5',warm:'#fbe9bf',cool:'#d8ebe0',lilac:'#dde7ee',skyTop:'#3c9db5',skyBottom:'#8fcdc9',horizon:'#f8e6b0',cloudLight:'#fffaeb',cloudDark:'#a9d3d2',hillFar:'#6ba39b',hillMid:'#3f8273',hillFront:'#2b6a5c',hillBase:'#184a45',runway:'#2c434b',crop:'#e6b340',water:'#2a86a1',lmLight:'#f6e6c2',lmDark:'#1f5560',pop:'#d2492a',sun:'#f2a62b',heroInk:'#0d3140',heroMuted:'#174352'};
+const DAWN={bg:'#f8ece2',paper:'#fffaf3',ink:'#46283a',muted:'#75545f',line:'#ecd6c9',navy:'#8c3f52',accent:'#a93d2b',apricot:'#f0a04b',mint:'#7aa897',soft:'#f4e0d3',warm:'#fde6bf',cool:'#e3ebdf',lilac:'#f0dde1',skyTop:'#e79a8c',skyBottom:'#f3b993',horizon:'#ffe4a3',cloudLight:'#fff0d9',cloudDark:'#d9828a',hillFar:'#a8788a',hillMid:'#6e6f86',hillFront:'#4c6374',hillBase:'#2f4656',runway:'#3a3f56',crop:'#eeb062',water:'#c9798a',lmLight:'#ffe0b5',lmDark:'#5d3a55',pop:'#c93f35',sun:'#f28b4b',heroInk:'#3a1f33',heroMuted:'#522f45'};
+const DUSK={bg:'#f6e4da',paper:'#fff7ef',ink:'#47233a',muted:'#754c5f',line:'#ebcfc6',navy:'#87344f',accent:'#a4362d',apricot:'#f0903f',mint:'#7b9f95',soft:'#f2d9cf',warm:'#fde0b6',cool:'#e5e6dc',lilac:'#eed7df',skyTop:'#7c3a66',skyBottom:'#d95f50',horizon:'#ffc65c',cloudLight:'#ffb98a',cloudDark:'#a1406a',hillFar:'#7d3f68',hillMid:'#573560',hillFront:'#3f2d55',hillBase:'#2a2245',runway:'#2f2947',crop:'#d9703f',water:'#a9465f',lmLight:'#ffb067',lmDark:'#3c2350',pop:'#ff6a3d',sun:'#ffb13d',heroInk:'#fff0dc',heroMuted:'#ffe3cc'};
+const NIGHT={bg:'#101b2d',paper:'#1a2740',ink:'#f1ecdc',muted:'#b3bed0',line:'#2e3d59',navy:'#3f5f8f',accent:'#f2b56b',apricot:'#f0b35c',mint:'#8cc3b5',soft:'#24334f',warm:'#3a3342',cool:'#223c48',lilac:'#2b3556',skyTop:'#121f42',skyBottom:'#23406b',horizon:'#4f7891',cloudLight:'#5a7396',cloudDark:'#2c4268',hillFar:'#2a4763',hillMid:'#1d3852',hillFront:'#162d45',hillBase:'#0e2035',runway:'#1c2a40',crop:'#2f5766',water:'#2d5a7c',lmLight:'#4d6e90',lmDark:'#0d1b30',pop:'#c55a44',sun:'#f2a62b',heroInk:'#fff4dc',heroMuted:'#e6e2d4'};
+const CLOUD_DAY={bg:'#e8eeec',paper:'#fbfcf9',ink:'#263d44',muted:'#51676d',line:'#d3dedc',navy:'#2f5e6c',accent:'#a0432a',apricot:'#d9a24a',mint:'#7ba598',soft:'#dfe8e6',warm:'#f5e8cb',cool:'#deebe4',lilac:'#e2e8ec',skyTop:'#8fb0b3',skyBottom:'#b9cfca',horizon:'#ece4cb',cloudLight:'#f4f1e4',cloudDark:'#a3babc',hillFar:'#86a5a1',hillMid:'#5c8579',hillFront:'#426c61',hillBase:'#294e49',runway:'#3b4e54',crop:'#c9a95a',water:'#6d9aa3',lmLight:'#ebe2c9',lmDark:'#3a5a60',pop:'#bf4f35',sun:'#e8b25a',heroInk:'#12343d',heroMuted:'#214953'};
+const CLOUD_NIGHT={...NIGHT,bg:'#161f2b',paper:'#202c3b',ink:'#eae9df',muted:'#b5bfcb',line:'#364555',navy:'#46627f',soft:'#2a3848',skyTop:'#1d2b40',skyBottom:'#34495f',horizon:'#5c7583',cloudLight:'#5e7387',cloudDark:'#33475c',hillFar:'#334b5e',hillMid:'#263f50',hillFront:'#1d3342',hillBase:'#132634',water:'#385a70'};
+const RAIN_DAY={...CLOUD_DAY,bg:'#e0eaeb',paper:'#f8fbfa',ink:'#1f3d49',muted:'#4b646e',navy:'#2a5d72',soft:'#d6e3e4',skyTop:'#5f8b9a',skyBottom:'#8fb0b6',horizon:'#cfd6c6',cloudLight:'#d5e0dc',cloudDark:'#6e96a3',hillFar:'#6b929a',hillMid:'#467280',hillFront:'#315c66',hillBase:'#1f444d',crop:'#a99a59',water:'#4a7f90',lmLight:'#dcdcc8'};
+const SNOW_DAY={...CLOUD_DAY,bg:'#e9f0f3',paper:'#fbfdfd',ink:'#21404e',muted:'#50696f',navy:'#2d607a',soft:'#dde9ee',skyTop:'#92b7c9',skyBottom:'#bfd5de',horizon:'#f3e9d4',cloudLight:'#f5f3ea',cloudDark:'#a9c4d0',hillFar:'#a4c0ca',hillMid:'#6f97a2',hillFront:'#4c7783',hillBase:'#2f5966',water:'#7fa9b8',crop:'#cfdadb'};
+const ROLES={bg:'--bg',paper:'--paper',ink:'--ink',muted:'--muted',line:'--line',navy:'--navy',accent:'--accent',apricot:'--apricot',mint:'--mint',soft:'--surface-soft',warm:'--surface-warm',cool:'--surface-cool',lilac:'--surface-lilac',skyTop:'--scene-top',skyBottom:'--scene-bottom',horizon:'--scene-horizon',cloudLight:'--scene-cloud-light',cloudDark:'--scene-cloud-dark',hillFar:'--scene-hill-far',hillMid:'--scene-hill-mid',hillFront:'--scene-hill-front',hillBase:'--scene-hill-base',runway:'--scene-runway',crop:'--scene-crop',water:'--scene-water',lmLight:'--lm-light',lmDark:'--lm-dark',pop:'--pop',sun:'--scene-sun',heroInk:'--hero-ink',heroMuted:'--hero-muted'};
+const SURFACES=['bg','paper','ink','muted','line','navy','accent','apricot','mint','soft','warm','cool','lilac'];
 const blend=(a,b,t)=>Object.fromEntries(Object.keys(a).map(k=>[k,mix(a[k],b[k],t)]));
 export function solarState(airport,now=Date.now()){
  const lat=number(airport?.lat)?airport.lat:43.462,lon=number(airport?.lon)?airport.lon:-80.386;
@@ -47,32 +49,44 @@ export function getAtmosphere(report,airport,now=Date.now()){
  if(kind==='mist')cloud=Math.max(cloud,.7);
  const isNight=solar.phase==='night',twilight=solar.rising?DAWN:DUSK;
  let palette=solar.altitude>=12?DAY:solar.altitude>=4?blend(twilight,DAY,(solar.altitude-4)/8):solar.altitude>=-6?twilight:solar.altitude>-12?blend(NIGHT,twilight,(solar.altitude+12)/6):NIGHT;
+ // The sky blends through twilight, but surfaces switch from light to dark in one step:
+ // halfway between them is a grey on which nothing is readable.
+ if(isNight)for(const role of SURFACES)palette={...palette,[role]:NIGHT[role]};
  let weatherTarget=isNight?CLOUD_NIGHT:CLOUD_DAY,weight=cloud>.65?((cloud-.65)/.35)*.78:cloud*.12;
  if(rain||kind==='storm'){weatherTarget=isNight?CLOUD_NIGHT:RAIN_DAY;weight=kind==='storm'?.95:.88;}
- if(snow){weatherTarget=isNight?{...CLOUD_NIGHT,bg:'#1b2336',paper:'#26324a',accent:'#b2cce7',hillFar:'#758da5',hillMid:'#607c93',hillFront:'#526c85',hillBase:'#3f566c'}:SNOW_DAY;weight=.93;}
+ if(snow){weatherTarget=isNight?CLOUD_NIGHT:SNOW_DAY;weight=.93;}
  if(kind==='mist'){weatherTarget=isNight?CLOUD_NIGHT:CLOUD_DAY;weight=.91;}
  if(kind==='unknown')weight=Math.max(weight,.55);
  palette=blend(palette,weatherTarget,weight);
  palette.ink=readable(palette.ink,[palette.paper],7);
- palette.muted=readable(palette.muted,[palette.paper]);
- palette.heroInk=readable(palette.heroInk,[palette.skyTop,mix(palette.skyTop,palette.skyBottom,.45)]);
- palette.heroMuted=readable(palette.heroMuted,[palette.skyTop,mix(palette.skyTop,palette.skyBottom,.45)]);
+ palette.muted=readable(palette.muted,[palette.paper,palette.soft,palette.bg]);
+ palette.accent=readable(palette.accent,[palette.paper,palette.bg]);
+ // Hero text stays cream or deep ink; the sky inks shift a little instead when neither would be readable.
+ const canopy=cloud>=.95||rain||snow||kind==='storm';
+ const ground=p=>canopy?[p.cloudDark,mix(p.cloudLight,p.cloudDark,.45)]:[p.skyTop,mix(p.skyTop,p.skyBottom,.66)];
+ const worst=(ink,p)=>Math.min(...ground(p).map(b=>contrast(ink,b)));
+ const cream=NIGHT.heroInk,deep=DAY.heroInk,light=worst(cream,palette)>worst(deep,palette);
+ const ink=light?cream:deep,inks=canopy?['cloudLight','cloudDark']:['skyTop','skyBottom'],start=palette;
+ for(let i=1;i<=20&&worst(ink,palette)<4.6;i++){palette={...palette};for(const role of inks)palette[role]=mix(start[role],light?'#1c1230':'#fff6e0',i*.03);}
+ palette.heroInk=palette.heroMuted=ink;
  const vars=Object.fromEntries(Object.entries(ROLES).map(([role,css])=>[css,palette[role]]));
  // All component colours derive from the same palette, including night surfaces.
- Object.assign(vars,{'--button-ink':'#ffffff','--surface-raised':mix(palette.paper,palette.bg,.3),'--badge-model-bg':palette.warm,'--badge-model-ink':mix(palette.ink,palette.apricot,.22),'--badge-taf-bg':palette.lilac,'--badge-taf-ink':mix(palette.ink,palette.accent,.25),'--chart-temp':isNight?'#f0bf9a':mix(palette.apricot,palette.ink,.2),'--chart-rain':isNight?'#a5cec8':mix(palette.mint,palette.ink,.25),'--alert-bg':isNight?'#3e3235':'#fbf0e3','--alert-ink':isNight?'#f3d3b3':'#805b31','--footer-ink':'#edf4f5','--compass-paper':mix(palette.skyBottom,palette.paper,.24),'--compass-ink':palette.heroInk,'--compass-needle':isNight?'#f3d1b5':mix(palette.apricot,palette.ink,.12)});
+ Object.assign(vars,{'--button-ink':'#ffffff','--surface-raised':mix(palette.paper,palette.bg,.3),'--badge-model-bg':palette.warm,'--badge-model-ink':mix(palette.ink,palette.apricot,.22),'--badge-taf-bg':palette.lilac,'--badge-taf-ink':mix(palette.ink,palette.accent,.25),'--chart-temp':isNight?'#f0bf9a':mix(palette.apricot,palette.ink,.2),'--chart-rain':isNight?'#a5cec8':mix(palette.mint,palette.ink,.25),'--alert-bg':isNight?'#3e3235':'#fbf0e3','--alert-ink':isNight?'#f3d3b3':'#805b31','--plane-shade':mix(palette.skyTop,palette.hillBase,.55)});
  const celestial=['unknown','mist','storm'].includes(kind)?0:cloud>=.8?0:Math.pow(1-cloud,2);
  return {...solar,kind,cloud,rain,snow,fog:kind==='mist',overcast:cloud>=.8,vars,
   sunOpacity:isNight?0:celestial,moonOpacity:isNight?celestial:0,starsOpacity:isNight?celestial:0,
-  sunX:400+140*solar.progress,sunY:solar.altitude<0?355-solar.altitude*8:355-Math.sin(Math.PI*solar.progress)*215,
+  // Kept in the art zone right of centre, below the temperature; height still follows the real sun.
+  sunX:585+90*solar.progress,sunY:solar.altitude<0?690-solar.altitude*9:690-Math.sin(Math.PI*solar.progress)*175,
   phaseLabel:{day:'Daylight',dawn:'Morning light',dusk:'Evening light',night:'Night sky'}[solar.phase]};
 }
 export function applyAtmosphere(root,hero,state){
  root.dataset.phase=state.phase;root.dataset.weather=state.kind;
  for(const [key,value] of Object.entries(state.vars))root.style.setProperty(key,value);
  hero.dataset.phase=state.phase;hero.dataset.weather=state.kind;
- const controls={'--cloud-opacity':state.cloud,'--canopy-opacity':state.overcast?.98:0,'--sun-opacity':state.sunOpacity,'--moon-opacity':state.moonOpacity,'--stars-opacity':state.starsOpacity,'--rain-opacity':state.rain?.7:0,'--snow-opacity':state.snow?.95:0,'--snow-cover-opacity':state.snow?.87:0,'--fog-opacity':state.fog?.82:0,'--runway-light-opacity':state.phase==='night'?.85:state.phase==='day'?.12:.55};
+ const on=v=>v?1:0,wet=state.rain||state.snow||state.kind==='storm',canopy=state.cloud>=.95||wet;
+ // Cloud groups switch on with reported coverage: few, scattered, broken, then a full canopy.
+ const controls={'--c1':on(state.cloud>=.15&&!canopy),'--c2':on(state.cloud>=.4),'--c3':on(state.cloud>=.75&&!canopy),'--canopy-opacity':on(canopy),'--sun-opacity':state.sunOpacity?1:0,'--moon-opacity':state.moonOpacity?1:0,'--halo-opacity':state.sunOpacity||state.moonOpacity?Math.max(.45,state.sunOpacity,state.moonOpacity):0,'--stars-opacity':state.starsOpacity,'--rain-opacity':state.rain?.8:0,'--snow-opacity':on(state.snow),'--snow-cover-opacity':state.snow?(state.phase==='night'?.42:.94):0,'--fog-opacity':on(state.fog),'--window-opacity':state.phase==='day'?0:1,'--runway-light-opacity':state.phase==='night'?1:state.phase==='day'?.25:.8};
  for(const [key,value] of Object.entries(controls))hero.style.setProperty(key,String(value));
- const sun=hero.querySelector('#scene-sun'),glow=hero.querySelector('#scene-sun-glow');
- for(const node of [sun,glow])if(node){node.setAttribute('cx',String(state.sunX));node.setAttribute('cy',String(state.sunY));}
- const meta=root.ownerDocument?.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',state.vars['--bg']);
+ for(const id of ['sun','moon','halo']){const night=state.phase==='night',at=id==='moon'||id==='halo'&&night?[650,500]:[state.sunX,state.sunY];hero.querySelector(`#scene-${id}`)?.setAttribute('transform',`translate(${at.map(n=>n.toFixed(1)).join(' ')})`);}
+ const meta=root.ownerDocument?.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',state.vars['--scene-top']);
 }

@@ -1,8 +1,4 @@
-export const AIRPORTS = [
-  {id:'CYKF', iata:'YKF', city:'Waterloo', name:'Region of Waterloo International', short:'Waterloo Intl.', home:true,lat:43.462,lon:-80.386},
-  {id:'CYXU', iata:'YXU', city:'London', name:'London International', short:'London Intl.',lat:43.039,lon:-81.162},
-  {id:'CYYZ', iata:'YYZ', city:'Toronto', name:'Toronto Pearson International', short:'Toronto Pearson',lat:43.679,lon:-79.629},
-];
+export {AIRPORTS,HOME} from './airports.js';
 export const number = value => typeof value === 'number' && Number.isFinite(value);
 export function minutesOld(timestamp, now=Date.now()) {
   if (timestamp == null) return Infinity;

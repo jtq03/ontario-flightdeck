@@ -1,9 +1,10 @@
-const IDS = ['CYKF', 'CYXU', 'CYYZ'];
+import {AIRPORTS} from '../public/airports.js';
+const IDS = AIRPORTS.map(a => a.id);
 const PRODUCTS = ['metar', 'taf'];
 const ORIGIN = 'https://aviationweather.gov';
 
-export async function getProduct(product, { fetcher = fetch, cache, now = () => Date.now() } = {}) {
-  const url = `${ORIGIN}/api/data/${product}?ids=${IDS.join(',')}&format=json`;
+export async function getProduct(product, { fetcher = fetch, cache, now = () => Date.now(), hours = 0, maxAge = 120 } = {}) {
+  const url = `${ORIGIN}/api/data/${product}?ids=${IDS.join(',')}&format=json${hours ? `&hours=${hours}` : ''}`;
   const key = new Request(url);
   try {
     if (cache) {
@@ -13,7 +14,7 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
       } catch { /* Cache storage failure must not hide a live report. */ }
     }
     const response = await fetcher(url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.3 (personal aviation weather dashboard)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'OntarioFlightdeck/0.4 (personal aviation weather dashboard)' },
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
@@ -27,7 +28,7 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
     if (cache) {
       // The cached envelope retains the original fetch time. Never refresh timestamps on a cache hit.
       try { await cache.put(key, new Response(JSON.stringify(data), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' },
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${maxAge}` },
       })); } catch { /* Serve the retrieved report even if cache storage fails. */ }
     }
     return data;
@@ -37,7 +38,7 @@ export async function getProduct(product, { fetcher = fetch, cache, now = () => 
   }
 }
 
-const OUTLOOK_URL = 'https://api.open-meteo.com/v1/forecast?latitude=43.462,43.039,43.679&longitude=-80.386,-81.162,-79.629&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&forecast_days=2&timeformat=unixtime&timezone=GMT';
+const OUTLOOK_URL = `https://api.open-meteo.com/v1/forecast?latitude=${AIRPORTS.map(a=>a.lat).join(',')}&longitude=${AIRPORTS.map(a=>a.lon).join(',')}&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&forecast_days=2&timeformat=unixtime&timezone=GMT`;
 export async function getOutlook({fetcher=fetch,cache,now=()=>Date.now()}={}) {
  const key=new Request(OUTLOOK_URL);
  try {
@@ -45,13 +46,12 @@ export async function getOutlook({fetcher=fetch,cache,now=()=>Date.now()}={}) {
   const response=await fetcher(OUTLOOK_URL,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw new Error('Model unavailable');
   const locations=await response.json();
-  if(!Array.isArray(locations)||locations.length!==3)throw new Error('Unexpected locations');
+  if(!Array.isArray(locations)||locations.length!==IDS.length)throw new Error('Unexpected locations');
   const fields=['temperature_2m','precipitation_probability','precipitation','weather_code','is_day'];
-  const coords=[[43.462,-80.386],[43.039,-81.162],[43.679,-79.629]];
   const finite=v=>typeof v==='number'&&Number.isFinite(v);
   const records=locations.map((location,index)=>{
    const h=location.hourly;
-   if(!finite(location.latitude)||!finite(location.longitude)||Math.abs(location.latitude-coords[index][0])>.15||Math.abs(location.longitude-coords[index][1])>.15)throw new Error('Unexpected forecast location');
+   if(!finite(location.latitude)||!finite(location.longitude)||Math.abs(location.latitude-AIRPORTS[index].lat)>.15||Math.abs(location.longitude-AIRPORTS[index].lon)>.15)throw new Error('Unexpected forecast location');
    if(!Array.isArray(h?.time)||!h.time.length||fields.some(f=>!Array.isArray(h[f])||h[f].length!==h.time.length)||h.time.some(t=>!finite(t)))throw new Error('Unexpected forecast format');
    const units=location.hourly_units;
    if(units?.time!=='unixtime'||units.temperature_2m!=='°C'||units.precipitation_probability!=='%'||units.precipitation!=='mm')throw new Error('Unexpected units');
@@ -79,11 +79,17 @@ export async function handleRequest(request, env = {}, dependencies = {}) {
   const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers});
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
   if (request.method !== 'GET') return json({error: 'Method not allowed'}, 405);
-  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.3.0'});
+  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.4.0'});
   if (url.pathname === '/api/outlook') {
     if(url.search)return json({error:'This endpoint takes no parameters'},400);
     const outlook=await getOutlook(dependencies);
     return json(outlook,outlook.status==='ok'?200:503);
+  }
+  // Separate from /api/weather so a failed history request can never hide the current report.
+  if (url.pathname === '/api/history') {
+    if (url.search) return json({error: 'This endpoint takes no parameters'}, 400);
+    const history = await getProduct('metar', {...dependencies, hours: 7, maxAge: 300});
+    return json(history, history.status === 'ok' ? 200 : 503);
   }
   if (url.pathname !== '/api/weather') return json({error: 'Not found'}, 404);
   // Fixed stations and products: this cannot be used as an arbitrary URL proxy.

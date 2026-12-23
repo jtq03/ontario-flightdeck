@@ -44,10 +44,13 @@ test('sun moves above the horizon at midday and themes update for different airp
  assert.notEqual(solarState(AIRPORTS[1],noon).sunrise,solarState(AIRPORTS[2],noon).sunrise);
 });
 test('text and button contrast stays readable across time and weather combinations',()=>{
- for(const when of Array.from({length:144},(_,i)=>Date.parse('2026-11-04T00:00:00Z')+i*600000))for(const report of [clear,{cover:'OVC'},{cover:'OVC',wxString:'SN'},{cover:'OVC',wxString:'RA'},{wxString:'FG',cover:'VV'}]){
+ for(const when of Array.from({length:144},(_,i)=>Date.parse('2026-11-04T00:00:00Z')+i*600000))for(const report of [clear,{cover:'BKN'},{cover:'OVC'},{cover:'OVC',wxString:'SN'},{cover:'OVC',wxString:'RA'},{wxString:'FG',cover:'VV'}]){
   const s=getAtmosphere(report,airport,when),v=s.vars;
   assert.ok(contrast(v['--ink'],v['--paper'])>=4.5,`${s.phase} ${s.kind} body`);
   assert.ok(contrast(v['--muted'],v['--paper'])>=4.5,`${s.phase} ${s.kind} secondary`);
+  for(const sky of s.cloud>=.95||s.rain||s.snow?['--scene-cloud-dark']:['--scene-top'])assert.ok(contrast(v['--hero-ink'],v[sky])>=4.5,`${s.phase} ${s.kind} hero`);
+  assert.ok(contrast(v['--accent'],v['--paper'])>=4.5,`${s.phase} ${s.kind} accent`);
+  assert.ok(contrast(v['--muted'],v['--surface-soft'])>=4.5,`${s.phase} ${s.kind} secondary on soft`);
   assert.ok(contrast(v['--button-ink'],v['--navy'])>=4.5,`${s.phase} ${s.kind} button`);
  }
 });

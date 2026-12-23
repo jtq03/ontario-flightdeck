@@ -21,13 +21,13 @@ export function modelKind(code) {
 }
 export const kindLabel={clear:'Clear',partly:'Partly cloudy',cloud:'Cloudy',mist:'Mist / fog',rain:'Precipitation',snow:'Snow / ice',storm:'Thunderstorms',unknown:'Not reported'};
 export function glyph(kind='unknown',night=false){
- const sun=night?'<path d="M31 6a15 15 0 1 0 17 22A13 13 0 0 1 31 6Z" fill="#f4deb5"/>':'<circle cx="30" cy="24" r="11" fill="#f7bf84"/><g stroke="#f7bf84" stroke-width="2.5" stroke-linecap="round"><path d="M30 5v3m0 32v3M11 24h3m32 0h3M16 10l3 3m22 22 3 3M16 38l3-3m22-22 3-3"/></g>';
- const cloud='<path d="M14 41a10 10 0 0 1 0-20 15 15 0 0 1 27-4 12 12 0 1 1 4 24Z" fill="#d9ddf3"/><path d="M14 41a10 10 0 0 1-9-5h43a12 12 0 0 1-3 5Z" fill="#b8c2e4"/>';
- let content=kind==='clear'?sun:kind==='partly'?`<g transform="translate(8 -4) scale(.85)">${sun}</g><g transform="translate(0 8) scale(.9)">${cloud}</g>`:cloud;
- if(kind==='rain') content+='<g stroke="#75b8b5" stroke-width="3" stroke-linecap="round"><path d="m20 48-3 5m14-5-3 5m14-5-3 5"/></g>';
- if(kind==='snow')content+='<g fill="#e8f0ff"><circle cx="19" cy="50" r="2"/><circle cx="30" cy="54" r="2"/><circle cx="41" cy="50" r="2"/></g>';
- if(kind==='storm')content+='<path d="m32 40-9 12h8l-3 9 15-15h-10l5-6" fill="#f6c68c"/>';
- if(kind==='mist')content+='<g stroke="#b4c6df" stroke-width="2.5" stroke-linecap="round"><path d="M11 48h38M17 54h26"/></g>';
+ const sun=night?'<circle cx="30" cy="25" r="15" fill="var(--glyph-moon)"/><path d="M30 10a15 15 0 0 0 0 30 21 21 0 0 1 0-30Z" fill="var(--chart-temp)"/>':'<circle cx="30" cy="25" r="17" fill="var(--glyph-halo)"/><circle cx="30" cy="25" r="11.5" fill="var(--glyph-sun)"/>';
+ const cloud='<path d="M13 42a8 8 0 0 1 0-16h2a10 10 0 0 1 10-10 13 13 0 0 1 23 8 9 9 0 0 1 0 18Z" fill="var(--glyph-cloud)"/><path d="M13 42a8 8 0 0 1-8-8h52a9 9 0 0 1-9 8Z" fill="var(--glyph-shade)"/>';
+ let content=kind==='clear'?sun:kind==='partly'?`<g transform="translate(13 -4) scale(.86)">${sun}</g><g transform="translate(-1 9) scale(.88)">${cloud}</g>`:cloud;
+ if(kind==='rain')content+='<g stroke="var(--chart-rain)" stroke-width="3.4"><path d="m21 46-4 12m15-12-4 12m15-12-4 12"/></g>';
+ if(kind==='snow')content+='<g fill="var(--glyph-shade)"><circle cx="18" cy="50" r="2.8"/><circle cx="30" cy="56" r="2.8"/><circle cx="42" cy="50" r="2.8"/></g>';
+ if(kind==='storm')content+='<path d="m33 38-11 13h8l-4 11 16-16h-9l6-8Z" fill="var(--glyph-sun)"/>';
+ if(kind==='mist')content+='<path d="M10 47h40v4H10Zm7 8h26v4H17Z" fill="var(--glyph-shade)"/>';
  if(kind==='unknown')content='<circle cx="30" cy="30" r="19" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 5"/><path d="M24 25a6 6 0 1 1 8 6l-2 3m0 6v1" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>';
  return `<svg class="weather-glyph" viewBox="0 0 60 64" aria-hidden="true">${content}</svg>`;
 }
