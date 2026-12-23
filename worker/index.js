@@ -84,7 +84,7 @@ export async function handleRequest(request, env = {}, dependencies = {}) {
   const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers});
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
   if (request.method !== 'GET') return json({error: 'Method not allowed'}, 405);
-  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.4.0'});
+  if (url.pathname === '/api/health') return json({status: 'ok', version: '0.4.1'});
   if (url.pathname === '/api/outlook') {
     if(url.search)return json({error:'This endpoint takes no parameters'},400);
     const outlook=await getOutlook(dependencies);

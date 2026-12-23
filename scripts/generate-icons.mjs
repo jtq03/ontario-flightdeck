@@ -11,7 +11,7 @@ const inner=svg.trim().replace(/^<svg[^>]*>|<\/svg>$/g,'');
 const links=[];
 for(const [w,h,ratio] of SCREENS){
  const x=(w-84)/2,y=(h-84-18-28)/2,name=`startup/${w}x${h}@${ratio}.png`;
- const page=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#242a51"/><clipPath id="round"><rect width="512" height="512" rx="122"/></clipPath><g transform="translate(${x} ${y}) scale(${84/512})" clip-path="url(#round)">${inner}</g></svg>`;
+ const page=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#599bb3"/><clipPath id="round"><rect width="512" height="512" rx="122"/></clipPath><g transform="translate(${x} ${y}) scale(${84/512})" clip-path="url(#round)">${inner}</g></svg>`;
  await writeFile(at(name),png(page,w*ratio));
  links.push(`<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)" href="./${name}">`);
 }

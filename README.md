@@ -35,7 +35,7 @@ Runway components use true headings against true METAR wind, and report the gust
 
 The reference is the mid-century travel poster: flat ink layers, hard edges, light from the right, paper grain, a banded sun, and one landmark per airport. Colours follow the real daylight at each airport and the reported weather. Text over the sky is kept at 4.5:1 contrast or better.
 
-`design/icon-candidate.svg` is a proposed icon in the same style. It is not in use.
+The app and icon share four inks: sky blue `#599bb3`, navy `#1b3544`, cream `#fdf6e4` and one yellow accent, `#e6aa4a`. Yellow is used sparingly, for the sun, the wind and what is active. Field strips are a muted wheat so they do not fight the blue. Brick red is kept for landmarks and for anything outside her minimums.
 
 ## Run locally
 

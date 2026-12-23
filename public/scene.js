@@ -54,10 +54,10 @@ const mixTo=(a,b,p)=>`color-mix(in srgb,var(--scene-${b}) ${p}%,var(--scene-${a}
 export function landmark(art){return `<g class="scene-landmark" transform="translate(566 692) scale(1.16) translate(-620 -692)">${(LANDMARKS[art]||LANDMARKS.barn)()}</g>`;}
 export function skyScene(art='barn'){
  const bands=[[392,'top','bottom',34],[474,'top','bottom',66],[546,'top','bottom',100],[604,'bottom','horizon',45],[648,'bottom','horizon',85]].map(([y,a,b,p],i)=>`<path d="M-700 ${y}q300 ${i%2?-26:26} 600 0t600 0 600 0 600 0V700H-700Z" style="fill:${mixTo(a,b,p)}"/>`).join('');
- const halo=[[620,9],[440,18],[300,30],[195,52],[115,78]].map(([r,p])=>`<circle r="${r}" style="fill:${mixTo('top','horizon',p)}"/>`).join('');
+ const halo=[[620,9],[440,18],[300,30],[195,52],[115,78]].map(([r,p])=>`<circle r="${r}" style="fill:${mixTo('top','glow',p)}"/>`).join('');
  const stars=[[300,240],[352,392],[402,150],[452,330],[520,226],[566,408],[612,300],[668,182],[704,352],[760,250],[188,300],[90,410],[860,390],[930,230]].map(([x,y],i)=>i%3?`<circle cx="${x}" cy="${y}" r="${1.8+i%2}"/>`:`<path d="m${x} ${y-9} 2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2Z"/>`).join('');
  // Field strips fan out from the vanishing point (500,690).
- const edges=[-5200,-2700,-1500,-900,-520,-250,-40,120,250,750,880,1040,1250,1520,1900,2500,3700,6200],inks=['mid','front','crop','base','mid','crop','front','base','base','front','crop','mid','base','crop','mid','front','base'];
+ const edges=[-5200,-2700,-1500,-900,-520,-250,-40,120,250,750,880,1040,1250,1520,1900,2500,3700,6200],inks=['mid','front','mid','base','mid','crop','front','base','base','front','crop','mid','base','front','mid','front','base'];
  const strip=(i,fill)=>`<path d="M500 688 ${edges[i]} 1000H${edges[i+1]}Z" fill="${fill}"/>`;
  const fields=inks.map((ink,i)=>strip(i,ink==='crop'?'var(--scene-crop)':`var(--scene-hill-${ink})`)).join('');
  const snowfields=inks.map((ink,i)=>ink==='base'||i===8?'':strip(i,i%2?'#fbfaf3':'#dfe9ee')).join('');
@@ -82,7 +82,7 @@ export function skyScene(art='barn'){
  <path d="M489.5 690 256 1000h13L491 690Zm19.5 0 222 310h13L510.5 690Z" fill="#fff4dc" opacity=".8"/>
  <g fill="#fff4dc" opacity=".92">${marks}</g>
  <g class="scene-runway-lights" fill="#ffd978">${lights}</g>
- <g class="scene-plane"><path d="M-62-16-20-15V-8L-61-12Z M62-16 20-15V-8L61-12Z" fill="var(--plane-shade)"/><path d="M-62-17Q0-13 62-17l-1 3.5Q0-8-61-13.5Z" fill="var(--plane-body)"/><path d="M-27-11-6 6M27-11 6 6M-5 9-14 19M5 9l9 10" fill="none" stroke="var(--plane-shade)" stroke-width="2.2"/><path d="M-21 1h42v3.2h-42Z" fill="var(--plane-body)"/><circle r="10" cy="1" fill="var(--plane-body)"/><path d="M0-9a10 10 0 0 0 0 20Z" fill="var(--plane-shade)"/><path d="M-1.8-33h3.6L3-6h-6Z" fill="var(--pop)"/><path d="M-9.8-1H9.8l-.6 4H-9.2Z" fill="var(--pop)"/><path d="M-16 15h4v8h-4Zm28 0h4v8h-4Z" fill="var(--scene-hill-base)"/><circle cx="-62" cy="-15" r="2" fill="#ff5d4f"/><circle cx="62" cy="-15" r="2" fill="#53d58a"/><circle class="scene-beacon" cy="-34" r="2.4" fill="#fff"/></g>
+ <g class="scene-plane"><path d="M-62-16-20-15V-8L-61-12Z M62-16 20-15V-8L61-12Z" fill="var(--plane-shade)"/><path d="M-62-17Q0-13 62-17l-1 3.5Q0-8-61-13.5Z" fill="var(--plane-body)"/><path d="M-27-11-6 6M27-11 6 6M-5 9-14 19M5 9l9 10" fill="none" stroke="var(--plane-shade)" stroke-width="2.2"/><path d="M-21 1h42v3.2h-42Z" fill="var(--plane-body)"/><circle r="10" cy="1" fill="var(--plane-body)"/><path d="M0-9a10 10 0 0 0 0 20Z" fill="var(--plane-shade)"/><path d="M-1.8-33h3.6L3-6h-6Z" fill="var(--scene-sun)"/><path d="M-9.8-1H9.8l-.6 4H-9.2Z" fill="var(--scene-sun)"/><path d="M-16 15h4v8h-4Zm28 0h4v8h-4Z" fill="var(--scene-hill-base)"/><circle cx="-62" cy="-15" r="2" fill="#ff5d4f"/><circle cx="62" cy="-15" r="2" fill="#53d58a"/><circle class="scene-beacon" cy="-34" r="2.4" fill="#fff"/></g>
  <g class="scene-fog" fill="var(--scene-cloud-light)"><path d="M-900 560h1500a26 26 0 0 1 0 52H820a24 24 0 0 1 0 48H-900Z" opacity=".72"/><path d="M1900 640H390a28 28 0 0 0 0 56h-90a26 26 0 0 0 0 52h1600Z" opacity=".8"/></g>
  <g class="scene-rain" fill="none" stroke="var(--scene-cloud-light)" stroke-width="3.4">${rain}</g>
  <g class="scene-snow" fill="#fffdf4">${snow}</g>

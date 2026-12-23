@@ -1,7 +1,7 @@
 // VERSION is a hash of every shell file. Run `npm run shell` after editing public/; the tests fail if it is out of date.
-const VERSION='b1ec0c3fc1';
+const VERSION='0a1beefb28';
 const CACHE=`flightdeck-shell-${VERSION}`;
-const FILES=['./','./style.css','./app.js','./weather.js','./airports.js','./grain.png','./visuals.js','./atmosphere.js','./scene.js','./forecast.js','./runways.js','./minimums.js','./decode.js','./trends.js','./cards.js','./gestures.js','./launch.js','./config.js','./vendor/suncalc.js','./fonts/bricolage-latin-600.woff2','./manifest.webmanifest','./icon.svg','./icon-192.png?v=2','./icon-512.png?v=2','./icon.svg?v=2'];
+const FILES=['./','./style.css','./app.js','./weather.js','./airports.js','./grain.png','./visuals.js','./atmosphere.js','./scene.js','./forecast.js','./runways.js','./minimums.js','./decode.js','./trends.js','./cards.js','./gestures.js','./launch.js','./config.js','./vendor/suncalc.js','./fonts/bricolage-latin-600.woff2','./manifest.webmanifest','./icon.svg','./icon-192.png?v=3','./icon-512.png?v=3','./icon.svg?v=3'];
 const HOME=new URL('./',self.registration.scope).href;
 const URLS=FILES.map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>{
